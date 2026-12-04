@@ -15,6 +15,7 @@ ln -s ~/agentic-engineering-skills-personal/board-sync ~/.claude/skills/board-sy
 ln -s ~/agentic-engineering-skills-personal/authmux ~/.claude/skills/authmux
 ln -s ~/agentic-engineering-skills-personal/codex ~/.claude/skills/codex
 ln -s ~/agentic-engineering-skills-personal/comment-audit ~/.claude/skills/comment-audit
+ln -s ~/agentic-engineering-skills-personal/g3-best-practices ~/.claude/skills/g3-best-practices
 ln -s ~/agentic-engineering-skills-personal/github-pr-validation-loop ~/.claude/skills/github-pr-validation-loop
 ln -s ~/agentic-engineering-skills-personal/no-use-effect ~/.claude/skills/no-use-effect
 ln -s ~/agentic-engineering-skills-personal/opencode ~/.claude/skills/opencode
@@ -69,6 +70,7 @@ New machines: repeat both steps. Updating: `git -C ~/agentic-engineering-skills-
 | [comment-audit](comment-audit/SKILL.md) | User-invoked (`/comment-audit`). Audits code comments in a repository, path, or diff: profiles a random sample into tautology, excuse, stale, and decision record, then repairs, deletes, files, or moves comments as the rates and the user's approvals allow. Traces each verdict before a change, proves comment-only diffs, and requires an independent review. Deletion is opt-in. |
 | [correct](correct/SKILL.md) | User-invoked (`/correct`). Turn repeated agent mistakes into checks that fail, highest level first (architecture, types, lint, test, docs), each proven on a past mistake. Ported from pstack. |
 | [dependency-modernization](dependency-modernization/SKILL.md) | Upgrade dependencies with official release review, local feature adoption, compatibility checks, and measured validation. |
+| [g3-best-practices](g3-best-practices/SKILL.md) | Cornell G3 (COECIS) cluster: access over a shared ssh socket with a fail-closed automation alias, uv environments built inside jobs, Slurm submission under a group QoS with preemption and requeue, and dated cluster observations. |
 | [github-pr-validation-loop](github-pr-validation-loop/SKILL.md) | Audit open PRs against the current base branch, reimplement valid findings cleanly, close invalid or superseded noise with evidence, and monitor CI through completion. |
 | [ketchup](ketchup/SKILL.md) | Catch-up brief: what changed since the user's last message, live job and PR state, and numbered calls waiting on the user with a pick each. Ported from pstack. |
 | [no-use-effect](no-use-effect/SKILL.md) | Prefer explicit React data flow, replace ad-hoc Effects with derived state, event handlers, query libraries, or keyed remounting, and contain legitimate external synchronization in named hooks. |

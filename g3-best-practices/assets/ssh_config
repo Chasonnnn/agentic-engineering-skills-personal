@@ -1,0 +1,26 @@
+# Merge into the existing config; replace NETID with the Cornell NetID.
+# G3 uses the NetID password with no Duo prompt. It needs the campus network or the CU VPN.
+# IdentitiesOnly offers one key and then falls back to the password, so an agent with many keys
+# does not use up the authentication attempts.
+Host g3 g3-login-01.coecis.cornell.edu
+  HostName g3-login-01.coecis.cornell.edu
+  User NETID
+  IdentityFile ~/.ssh/id_ed25519
+  IdentitiesOnly yes
+  ControlMaster auto
+  ControlPath ~/.ssh/sockets/%r@%h-%p
+  # Idle persistence with no clients, not elapsed authentication lifetime.
+  ControlPersist 168h
+  ServerAliveInterval 60
+  ServerAliveCountMax 5
+
+# Automation alias. Rides the master socket of `g3` and never opens a connection itself:
+# with no socket, ProxyCommand /usr/bin/false fails at once, with no network contact and no password attempt.
+# Agents use `ssh g3-batch ...`, `rsync ... g3-batch:path`, `scp ... g3-batch:path`.
+Host g3-batch
+  HostName g3-login-01.coecis.cornell.edu
+  User NETID
+  ControlPath ~/.ssh/sockets/%r@%h-%p
+  ControlMaster no
+  BatchMode yes
+  ProxyCommand /usr/bin/false
