@@ -5,6 +5,7 @@ import sys
 import unittest
 
 HOOK = Path(__file__).resolve().parents[1] / 'hooks' / 'codex_launch_guard.py'
+PINS = json.loads((Path(__file__).resolve().parents[2] / 'models.json').read_text())
 
 
 def run(command, tool='Bash', background=None):
@@ -44,6 +45,32 @@ class GuardTests(unittest.TestCase):
         ]:
             with self.subTest(command=command):
                 self.assertEqual(run(command, background=background).returncode, 0)
+
+    def test_blocks_model_missing_from_pin_file(self):
+        for command in [
+            'caffeinate -s python codex_run.py --model gpt-6-astra --effort xhigh --out r',
+            'python codex_run.py --out r --model=gpt-6.1-sol',
+            'cd repo && codex exec -m gpt-6-astra - < prompt.txt',
+        ]:
+            with self.subTest(command=command):
+                result = run(command, background=True)
+                self.assertEqual(result.returncode, 2)
+                self.assertIn('models.json', result.stderr)
+                for lane in PINS.values():
+                    self.assertIn(f'{lane["model"]} at {lane["effort"]}', result.stderr)
+
+    def test_allows_listed_models_and_model_ids_outside_a_launch(self):
+        commands = [f'python codex_run.py --model {lane["model"]} --effort {lane["effort"]} --out r'
+                    for lane in PINS.values()]
+        commands += [
+            'python codex_run.py --model "$MODEL" --out r',
+            'grep -rn "codex_run.py --model gpt-6-astra" memory',
+            'python codex_run.py --out r && git log --grep gpt-6-astra -m 1',
+            'python codex_run.py --out r; opencode run --model gpt-6-astra',
+        ]
+        for command in commands:
+            with self.subTest(command=command):
+                self.assertEqual(run(command, background=True).returncode, 0)
 
     def test_ignores_other_tools_and_bad_input(self):
         self.assertEqual(run('nohup python codex_run.py &', tool='Write').returncode, 0)

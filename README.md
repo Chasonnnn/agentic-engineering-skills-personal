@@ -74,7 +74,7 @@ New machines: repeat both steps. Updating: `git -C ~/agentic-engineering-skills-
 | [github-pr-validation-loop](github-pr-validation-loop/SKILL.md) | Audit open PRs against the current base branch, reimplement valid findings cleanly, close invalid or superseded noise with evidence, and monitor CI through completion. |
 | [ketchup](ketchup/SKILL.md) | Catch-up brief: what changed since the user's last message, live job and PR state, and numbered calls waiting on the user with a pick each. Ported from pstack. |
 | [no-use-effect](no-use-effect/SKILL.md) | Prefer explicit React data flow, replace ad-hoc Effects with derived state, event handlers, query libraries, or keyed remounting, and contain legitimate external synchronization in named hooks. |
-| [opencode](opencode/SKILL.md) | User-invoked (`/opencode`). Wraps the OpenCode CLI for a second opinion from any model it serves, with the same review, challenge, and consult modes and verdict contract as `codex`. Pinned to `cornell/nto.gemini-4-carbon#high`; read-only by default through inline permission rules. |
+| [opencode](opencode/SKILL.md) | User-invoked (`/opencode`). Wraps the OpenCode CLI for a second opinion from any model it serves, with the same review, challenge, and consult modes and verdict contract as `codex`. Pinned to `cornell/nto.gemini-4-neon#high`; read-only by default through inline permission rules. |
 | [orchestrate](orchestrate/SKILL.md) | Coordinates delegates, independent review, and integration; shares CLI execution with `codex`. (Folded in from `orchestrate-skill` with history; that repo is archived.) |
 | [principle-explain-the-number](principle-explain-the-number/SKILL.md) | Reference principle (not auto-invoked): before trusting a metric, name its limiter, setup, data, spread, and rule out stale config or skipped work. The orchestrate review template points to it. Ported from pstack. |
 | [principle-prove-it-works](principle-prove-it-works/SKILL.md) | Reference principle (not auto-invoked): verify against the real artifact, not a proxy. The orchestrate review template points to it. Ported from pstack. |
@@ -98,6 +98,7 @@ New machines: repeat both steps. Updating: `git -C ~/agentic-engineering-skills-
 
 - One directory per skill, `SKILL.md` inside, frontmatter per Claude Code skill format. Mods live under `mods/`, one plugin folder each.
 - Skills here are project-agnostic: per-project facts (repo, board number, doc paths) are inputs, never hardcoded.
+- `models.json` is the one source for the Codex and Gemini lane models and efforts. Change it first. `orchestrate/tests/test_model_pins.py` fails when a doc or a runner default differs, and `codex/hooks/codex_launch_guard.py` blocks a Codex launch with a model that it does not list.
 - Preserve each skill's invocation policy. Keep discovery concise, load conditional detail through references, and retain exact procedures where correctness requires them.
 
 ## Credit

@@ -18,12 +18,12 @@ Choose task boundaries, delegate ownership, and integration evidence. Use `codex
 |---|---|---|---|
 | Orchestrator | The session model (Fable or Opus, whichever panel runs this skill) | `high`; the user adjusts it | Decide scope, dispatch, validate findings, integrate, commit, report |
 | Codex design lane | `gpt-6.2-astra` | `max` | On the user's explicit request only: work plan review, design critique, second opinions |
-| Gemini second opinion | `cornell/nto.gemini-4-neon` through the `opencode` skill | `xhigh` | On the user's explicit request for a Gemini second opinion only |
+| Gemini second opinion | `cornell/nto.gemini-4-neon` through `~/.claude/skills/opencode/scripts/opencode_run.py`, run as that skill's `references/execution.md` specifies | `high` | On the user's explicit request for a Gemini second opinion only |
 | Codex build lane | `gpt-6.2-sol` | `high`; `xhigh` for one task that earns it | Backend implementation, bug fixes, sequential tasks in one track |
 | Claude subagent | Opus 5.5 via the `opus-high` agent type | `high` | Frontend, artifacts, mock-ups, HTML pages, prompt text, code review |
 | Chore agent | Sonnet via the `sonnet-medium` agent type | `medium` | CI watch, board updates, log watch; read-only on code |
 
-Pass `--model` and `--effort` to the Codex runner for each lane; do not rely on `~/.codex/config.toml`. Use the agent types, whose frontmatter pins model and effort: the Agent tool's `model` field cannot express a full model ID, and an unpinned subagent inherits the session model. Escalate one task to `opus-xhigh` or `opus-max` only when it earns it. Fable is an orchestrator only: no Fable delegates, reviewers or raters.
+The Codex and Gemini rows copy `models.json` at the root of the skills repository; a test fails when they differ, and the launch guard blocks a Codex model that the file does not list. Pass `--model` and `--effort` to the Codex runner for each lane; do not rely on `~/.codex/config.toml`. Second opinions run headless (`codex_run.py` or `opencode_run.py`) and write an output file; never type a brief into an interactive pane. Use the agent types, whose frontmatter pins model and effort: the Agent tool's `model` field cannot express a full model ID, and an unpinned subagent inherits the session model. Escalate one task to `opus-xhigh` or `opus-max` only when it earns it. Fable is an orchestrator only: no Fable delegates, reviewers or raters.
 
 Implementation boundary: Sol owns backend work, including server-side code that lives in the frontend app (route handlers, server actions, proxies, auth plumbing). Opus owns React components, the design surface, and every mock-up, HTML page, decision book and review page. Opus writes all prompt, schema-description and participant-facing text; Codex writes none. One fresh Opus reviewer reviews all built work; there is no dual review. Astra runs only when the user explicitly asks for a second opinion, plan review or design critique. The orchestrator never dispatches Astra on its own judgment.
 
@@ -37,6 +37,7 @@ The orchestrator's turn must stay free to receive delegate reports and dispatch 
 - Any command that can exceed about 2 minutes (full suites, builds, browser QA, data jobs) runs as a tracked background command or on a delegate, never in the foreground.
 - Each delegate writes its full report to a file and replies with only the verdict, counts, the report path, and what it needs; name the report path in every brief. Read the file only when a decision depends on it.
 - Never wait on one delegate while dispatchable work exists.
+- Before ending a turn on a wait, read the expected report file. If it is absent, arm Monitor on it (for example `until grep -q "^## Round 2" <path>/review.md; do sleep 5; done`) instead of ending the turn.
 
 ## Standing lanes
 
@@ -75,6 +76,7 @@ Sessions that orchestrate research (literature fan-outs, experiment audits, labe
 
 - Keep a dispatch ledger for the session: every delegated item with owner, state (queued, running, blocked, delivered, verified) and artifact path. Answer "what is running and what has not started" from the ledger, and advance every queued item before reporting; a request that was accepted but never dispatched is a failure to report on its own line.
 - Herdr peer panels (another Claude or Codex session in the same workspace) are collaborators, not delegates. Read a peer's panel before dispatching overlapping work. Changes to experiments, data or services owned by a peer go to that peer as a request; do not edit them from this session. Record what was handed off in the ledger.
+- A second-opinion or review brief starts with an Owner constraints section copied from the project's feedback memories and decisions. A reviewer may challenge a constraint only in a separate, labeled paragraph.
 - Codex quota exhaustion is a distinct stall cause. When the CLI reports it, mark affected items blocked, move the build to an Opus lane, keep the gate with a fresh Opus reviewer, and resume the recorded Codex sessions when the user says quota is restored instead of redispatching from scratch.
 - Around a launch or data-collection window, dispatch a read-only `sonnet-medium` log-watcher on a fixed cadence (the user's stated interval, default 5 to 10 minutes) that reports errors and milestones and never restarts services or edits code.
 - Research and audit sessions end in an HTML report built by an Opus subagent unless the user asks for another format. Product and writing rules apply to it.

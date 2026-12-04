@@ -1,0 +1,5 @@
+{
+  "sol": {"model": "gpt-6.2-sol", "effort": "high"},
+  "astra": {"model": "gpt-6.2-astra", "effort": "max"},
+  "gemini": {"model": "cornell/nto.gemini-4-neon", "effort": "high"}
+}
