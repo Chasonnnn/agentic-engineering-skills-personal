@@ -115,9 +115,9 @@ Use the approved project/host Python runtime. Helpers use the standard library.
 
 ```sh
 claude plugin validate mods/progress && claude plugin test mods/progress
-python -m unittest discover -s codex/tests -v
-python -m unittest discover -s comment-audit/tests -v
-python -m unittest discover -s github-pr-validation-loop/tests -v
+for d in */tests; do python -m unittest discover -s "$d" || exit 1; done
 ```
+
+`.github/workflows/test.yml` runs the same loop on each push and pull request.
 
 The PR snapshot JSON now contains `coverage` and `pull_requests`; exit 2 signals incomplete coverage. The CI watcher requires explicit workflow IDs and a full commit SHA. See its skill for event selection, authentication, and remaining readiness checks.
