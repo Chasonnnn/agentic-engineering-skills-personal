@@ -17,15 +17,15 @@ Choose task boundaries, delegate ownership, and integration evidence. Use `codex
 | Role | Model | Effort | Work |
 |---|---|---|---|
 | Orchestrator | The session model (Fable or Opus, whichever panel runs this skill) | `high`; the user adjusts it | Decide scope, dispatch, validate findings, integrate, commit, report |
-| Codex design lane | `gpt-6.2-astra` | `max` | On the user's explicit request only: work plan review, design critique, second opinions |
+| Codex design lane | `gpt-6.3-astra` | `max` | On the user's explicit request only: work plan review, design critique, second opinions |
 | Gemini second opinion | `cornell/nto.gemini-4-neon` through `~/.claude/skills/opencode/scripts/opencode_run.py`, run as that skill's `references/execution.md` specifies | `high` | On the user's explicit request for a Gemini second opinion only |
-| Codex build lane | `gpt-6.2-sol` | `high`; `xhigh` for one task that earns it | Backend implementation, bug fixes, sequential tasks in one track |
+| Codex build lane | `gpt-6.3-astra` | `high`; `xhigh` for one task that earns it | Backend implementation, bug fixes, sequential tasks in one track |
 | Claude subagent | Opus 5.5 via the `opus-high` agent type | `high` | Frontend, artifacts, mock-ups, HTML pages, prompt text, code review |
 | Chore agent | Sonnet via the `sonnet-medium` agent type | `medium` | CI watch, board updates, log watch; read-only on code |
 
 The Codex and Gemini rows copy `models.json` at the root of the skills repository; a test fails when they differ, and the launch guard blocks a Codex model that the file does not list. Pass `--model` and `--effort` to the Codex runner for each lane; do not rely on `~/.codex/config.toml`. Second opinions run headless (`codex_run.py` or `opencode_run.py`) and write an output file; never type a brief into an interactive pane. Use the agent types, whose frontmatter pins model and effort: the Agent tool's `model` field cannot express a full model ID, and an unpinned subagent inherits the session model. Escalate one task to `opus-xhigh` or `opus-max` only when it earns it. Fable is an orchestrator only: no Fable delegates, reviewers or raters.
 
-Implementation boundary: Sol owns backend work, including server-side code that lives in the frontend app (route handlers, server actions, proxies, auth plumbing). Opus owns React components, the design surface, and every mock-up, HTML page, decision book and review page. Opus writes all prompt, schema-description and participant-facing text; Codex writes none. One fresh Opus reviewer reviews all built work; there is no dual review. Astra runs only when the user explicitly asks for a second opinion, plan review or design critique. The orchestrator never dispatches Astra on its own judgment.
+Implementation boundary: the Codex build lane owns backend work, including server-side code that lives in the frontend app (route handlers, server actions, proxies, auth plumbing). Opus owns React components, the design surface, and every mock-up, HTML page, decision book and review page. Opus writes all prompt, schema-description and participant-facing text; Codex writes none. One fresh Opus reviewer reviews all built work; there is no dual review. The Codex design lane runs only when the user explicitly asks for a second opinion, plan review or design critique. The orchestrator never opens it on its own judgment.
 
 These are installation defaults. Preserve explicit user/project choices and use available capabilities; do not silently substitute an unavailable model.
 
@@ -43,8 +43,8 @@ The orchestrator's turn must stay free to receive delegate reports and dispatch 
 
 Open one long-lived session per track and keep it for the whole track. Do not spawn a new agent per task.
 
-- **Build lane:** one Sol session per track, started with the runner and continued with `--resume <session id>`. It implements, repairs gate findings, and takes the track's next sequential task with its context intact. Record each lane's session ID, worktree and state in the dispatch plan.
-- **Design lane:** opened only on the user's explicit request. One Astra session per piece of work, resumed for each round of plan review or second opinion.
+- **Build lane:** one Codex session per track, started with the runner and continued with `--resume <session id>`. It implements, repairs gate findings, and takes the track's next sequential task with its context intact. Record each lane's session ID, worktree and state in the dispatch plan.
+- **Design lane:** opened only on the user's explicit request. One Codex session per piece of work, resumed for each round of plan review or second opinion.
 - **Opus lane:** one named Opus subagent per frontend track or review, continued with SendMessage.
 - Start a fresh session only for the final independent gate, for a stalled or exhausted lane, or for a new unrelated track.
 - **Remote machine:** when the project has an always-on second machine, send full suites, delivery checkpoints, stress runs and Docker lanes to it in its own worktree. The orchestrator's machine keeps short affected checks.

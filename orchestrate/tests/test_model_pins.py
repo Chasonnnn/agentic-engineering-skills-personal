@@ -8,6 +8,7 @@ ROOT = Path(__file__).resolve().parents[2]
 PINS = json.loads((ROOT / 'models.json').read_text())
 GEMINI = f'{PINS["gemini"]["model"]}#{PINS["gemini"]["effort"]}'
 CODEX_ID = re.compile(r'gpt-[\d.]+-(?:sol|astra)')
+ROWS = {'build': 'Codex build lane', 'design': 'Codex design lane', 'gemini': 'Gemini second opinion'}
 GEMINI_ID = re.compile(r'cornell/nto\.gemini-[\w.-]+(?:#\w+)?')
 TEXT = {'.md', '.py', '.js', '.ts', '.tsx', '.json', '.toml', '.yml'}
 SKIPPED = {'.git', 'node_modules', 'tests', '__pycache__'}
@@ -25,7 +26,7 @@ def sources():
 
 class ModelPinTests(unittest.TestCase):
     def test_every_model_id_in_the_repository_is_a_pin(self):
-        codex = {PINS['sol']['model'], PINS['astra']['model']}
+        codex = {PINS['build']['model'], PINS['design']['model']}
         gemini = {PINS['gemini']['model'], GEMINI}
         for path in sources():
             text = path.read_text(errors='replace')
@@ -47,13 +48,14 @@ class ModelPinTests(unittest.TestCase):
         rows = [line for line in read('orchestrate/SKILL.md').splitlines() if line.startswith('|')]
         for name, lane in PINS.items():
             with self.subTest(lane=name):
-                row = [line for line in rows if f'`{lane["model"]}`' in line]
+                row = [line for line in rows if line.startswith(f'| {ROWS[name]} |')]
                 self.assertEqual(len(row), 1)
+                self.assertIn(f'| `{lane["model"]}`', row[0])
                 self.assertIn(f'| `{lane["effort"]}`', row[0])
 
     def test_codex_recipes_flags(self):
         recipes = read('orchestrate/references/codex-recipes.md')
-        for name in ('sol', 'astra'):
+        for name in ('build', 'design'):
             with self.subTest(lane=name):
                 self.assertIn(f'--model {PINS[name]["model"]} --effort {PINS[name]["effort"]}', recipes)
 

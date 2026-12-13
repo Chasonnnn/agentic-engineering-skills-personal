@@ -49,7 +49,7 @@ class GuardTests(unittest.TestCase):
     def test_blocks_model_missing_from_pin_file(self):
         for command in [
             'caffeinate -s python codex_run.py --model gpt-6-astra --effort xhigh --out r',
-            'python codex_run.py --out r --model=gpt-6.1-sol',
+            'python codex_run.py --out r --model=gpt-6.2-sol',
             'cd repo && codex exec -m gpt-6-astra - < prompt.txt',
         ]:
             with self.subTest(command=command):
