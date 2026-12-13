@@ -98,7 +98,7 @@ New machines: repeat both steps. Updating: `git -C ~/agentic-engineering-skills-
 
 - One directory per skill, `SKILL.md` inside, frontmatter per Claude Code skill format. Mods live under `mods/`, one plugin folder each.
 - Skills here are project-agnostic: per-project facts (repo, board number, doc paths) are inputs, never hardcoded.
-- `models.json` is the one source for the Codex and Gemini lane models and efforts. Change it first. `orchestrate/tests/test_model_pins.py` fails when a doc or a runner default differs, and `codex/hooks/codex_launch_guard.py` blocks a Codex launch with a model that it does not list.
+- `models.json` is the one source for the Codex, Gemini and Antigravity lane models and efforts. Change it first. `orchestrate/tests/test_model_pins.py` fails when a doc or a runner default differs, and `codex/hooks/codex_launch_guard.py` blocks a Codex launch with a model that it does not list, whether the launch passes it with `--model` or takes it from the `~/.codex/config.toml` default.
 - Preserve each skill's invocation policy. Keep discovery concise, load conditional detail through references, and retain exact procedures where correctness requires them.
 
 ## Credit

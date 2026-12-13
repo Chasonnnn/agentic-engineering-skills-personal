@@ -9,7 +9,7 @@ import subprocess
 import sys
 
 # Pinned so a /model change in an interactive agy session cannot turn a Gemini second opinion into another family's.
-DEFAULT_MODEL = 'gemini-4-argon-high'
+DEFAULT_MODEL = 'gemini-4-argon-high'  # Copy of the agy lane in models.json.
 ACCESS_MODES = {'read-only': None, 'accept-edits': 'accept-edits', 'auto': 'auto'}
 
 

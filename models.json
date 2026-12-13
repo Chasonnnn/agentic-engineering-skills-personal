@@ -1,5 +1,6 @@
 {
   "build": {"model": "gpt-6.3-astra", "effort": "high"},
   "design": {"model": "gpt-6.3-astra", "effort": "max"},
-  "gemini": {"model": "cornell/nto.gemini-4-neon", "effort": "high"}
+  "gemini": {"model": "cornell/nto.gemini-4-neon", "effort": "high"},
+  "agy": {"model": "gemini-4-argon-high", "effort": "high"}
 }

@@ -10,7 +10,7 @@ python "$AGY_SKILL_DIR/scripts/agy_run.py" \
 ```
 
 - Add `--review` for a review or challenge; it enforces the structured response in `scripts/review.schema.json` through `agy --json-schema`.
-- The runner pins `--model gemini-4-argon-high` (Gemini 4 Argon, High). Pass `--model` only for the user's chosen model ID from `agy models`. Pass `--effort` only for the user's chosen value; the model ID already carries a thinking level.
+- The runner pins `--model gemini-4-argon-high` (Gemini 4 Argon, High; the agy lane in the repository's `models.json`). Pass `--model` only for the user's chosen model ID from `agy models`. Pass `--effort` only for the user's chosen value; the model ID already carries a thinking level.
 - Add `--resume "$CONVERSATION_ID"` for a contextual follow-up. Use the `conversation_id` recorded in `result.json` for this task, never `--continue`. A resumed reviewer is not a fresh independent reviewer.
 - `--access` defaults to `read-only`: headless agy auto-denies file writes and shell commands and records them in `denied_actions`. It does not remove read, web, or browser tools; keep external-action limits in the prompt.
 - Use `--access accept-edits` only for an authorized implementation task. It allows file edits; shell commands stay denied, so the delegate cannot run tests. `--access auto` also allows commands that agy classifies as safe, but agy can deny writes in a workspace that is not trusted. Review prompts remain read-only.
