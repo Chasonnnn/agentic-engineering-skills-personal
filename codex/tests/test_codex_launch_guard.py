@@ -1,19 +1,26 @@
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
+import tempfile
 import unittest
 
 HOOK = Path(__file__).resolve().parents[1] / 'hooks' / 'codex_launch_guard.py'
 PINS = json.loads((Path(__file__).resolve().parents[2] / 'models.json').read_text())
 
 
-def run(command, tool='Bash', background=None):
+def run(command, tool='Bash', background=None, config=None):
+    """Runs the hook with an empty Codex home, so the machine's own config does not decide a test."""
     tool_input = {'command': command}
     if background is not None:
         tool_input['run_in_background'] = background
     payload = json.dumps({'tool_name': tool, 'tool_input': tool_input})
-    return subprocess.run([sys.executable, str(HOOK)], input=payload, capture_output=True, text=True)
+    with tempfile.TemporaryDirectory() as home:
+        if config:
+            Path(home, 'config.toml').write_text(config)
+        return subprocess.run([sys.executable, str(HOOK)], input=payload, capture_output=True, text=True,
+                              env={**os.environ, 'CODEX_HOME': home})
 
 
 class GuardTests(unittest.TestCase):
@@ -71,6 +78,36 @@ class GuardTests(unittest.TestCase):
         for command in commands:
             with self.subTest(command=command):
                 self.assertEqual(run(command, background=True).returncode, 0)
+
+    def test_blocks_launch_without_model_when_config_default_is_not_a_pin(self):
+        config = 'model = "gpt-6.2-sol"\nmodel_reasoning_effort = "high"\n'
+        for command in [
+            'caffeinate -s python3 codex_run.py --repo . --prompt p.md --out r',
+            'cd repo && codex exec - < prompt.txt',
+            '/usr/bin/python3 ~/.claude/skills/codex/scripts/codex_run.py --out r --effort high',
+        ]:
+            with self.subTest(command=command):
+                result = run(command, background=True, config=config)
+                self.assertEqual(result.returncode, 2)
+                self.assertIn('gpt-6.2-sol', result.stderr)
+                self.assertIn('config.toml', result.stderr)
+
+    def test_config_default_check_allows_pins_explicit_models_and_mentions(self):
+        listed = PINS['build']['model']
+        stale = 'model = "gpt-6.2-sol"\n'
+        for command, config in [
+            ('python codex_run.py --out r', f'model = "{listed}"\n'),
+            ('python codex_run.py --out r', f'model = "{listed}"\n\n[profiles.old]\nmodel = "gpt-6.2-sol"\n'),
+            ('python codex_run.py --out r', 'approval_policy = "never"\n'),
+            (f'python codex_run.py --model {listed} --out r', stale),
+            ('python codex_run.py --model "$MODEL" --out r', stale),
+            ('grep -n codex_run.py README.md', stale),
+            ('git add codex/scripts/codex_run.py', stale),
+            ('python3 -m unittest codex/tests/test_codex_run.py', stale),
+            ('echo codex exec', stale),
+        ]:
+            with self.subTest(command=command, config=config):
+                self.assertEqual(run(command, background=True, config=config).returncode, 0)
 
     def test_ignores_other_tools_and_bad_input(self):
         self.assertEqual(run('nohup python codex_run.py &', tool='Write').returncode, 0)
