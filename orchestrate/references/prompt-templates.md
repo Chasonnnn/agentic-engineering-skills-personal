@@ -28,7 +28,7 @@ work, cached results and noise. Procedures:
 ~/.agents/skills/principle-explain-the-number/SKILL.md.
 ```
 
-Add `~/.agents/skills/blast-radius/SKILL.md` to the gate when the change ships to live users or shared services.
+Add `~/.agents/skills/blast-radius/SKILL.md` to the gate when the change ships to live users or shared services. Add `~/.agents/skills/principle-test-behavior-not-implementation/SKILL.md` when the change adds or changes tests.
 
 Codex uses the shared runner's `--review` response schema. Do not append a contradictory MERGE/PUSH output contract.
 

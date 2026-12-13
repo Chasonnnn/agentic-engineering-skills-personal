@@ -10,7 +10,7 @@ The loop has a fixed shape. Its input is the acceptance list written before impl
 
 **Round 2.** Resume the round-1 Opus reviewer with the findings file and the fix delta. It checks each listed finding and reads only the delta. It reports a new finding only at P0 or P1. No second reviewer runs in this round.
 
-**Stop.** The loop ends when no P0 or P1 is open. Two rounds is the default. A third round runs only when round 2 left fewer open findings than round 1. After round 3, stop dispatching repairs: reassess the design, or bring the open findings with evidence to the user. Never expand scope inside the loop.
+**Stop.** The loop ends when no P0 or P1 is open. Two rounds is the default. A third round runs only when round 2 left fewer open findings than round 1. Before a third round, apply `~/.agents/skills/principle-attack-the-premise/SKILL.md`: write down the premise that the failed repairs share and test it. After round 3, stop dispatching repairs: reassess the design, or bring the open findings with evidence to the user. Never expand scope inside the loop.
 
 **Final gate.** A change to production-critical logic (auth, tenancy, migrations, scoring) gets one fresh reviewer over the final diff after the loop closes. Other changes do not.
 
