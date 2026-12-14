@@ -33,6 +33,8 @@ ln -s ~/agentic-engineering-skills-personal/benchmark-checklist ~/.claude/skills
 ln -s ~/agentic-engineering-skills-personal/principle-attack-the-premise ~/.claude/skills/principle-attack-the-premise
 ln -s ~/agentic-engineering-skills-personal/principle-test-behavior-not-implementation ~/.claude/skills/principle-test-behavior-not-implementation
 ln -s ~/agentic-engineering-skills-personal/tdd ~/.claude/skills/tdd
+ln -s ~/agentic-engineering-skills-personal/reframe ~/.claude/skills/reframe
+ln -s ~/agentic-engineering-skills-personal/sharpen ~/.claude/skills/sharpen
 ```
 
 Agent definitions used by `orchestrate` load from `~/.claude/agents/`:
@@ -91,8 +93,10 @@ New machines: repeat every step. Updating: the hook pulls at session start; `git
 | [principle-explain-the-number](principle-explain-the-number/SKILL.md) | Reference principle (not auto-invoked): before trusting a metric, name its limiter, setup, data, spread, and rule out stale config or skipped work. The orchestrate review template points to it. Ported from pstack. |
 | [principle-prove-it-works](principle-prove-it-works/SKILL.md) | Reference principle (not auto-invoked): verify against the real artifact, not a proxy. The orchestrate review template points to it. Ported from pstack. |
 | [principle-test-behavior-not-implementation](principle-test-behavior-not-implementation/SKILL.md) | Reference principle (not auto-invoked): a test must fail when the behavior breaks and pass when only the internals change. The orchestrate review template points to it for a change that adds or changes tests. Ported from pstack. |
+| [reframe](reframe/SKILL.md) | User-invoked (`/reframe`). Teach the expert terms for what the user is building, each with a confirmed source, add terms from neighboring fields, and rewrite the description with them. Ported from pstack. |
 | [retro](retro/SKILL.md) | User-invoked (`/retro`). Retrospective on a coding session: proposes environment fixes (navigation pointers, automated checks, reviewer rules, steering-file cleanup, tool economy, information access), ranked by severity. |
 | [review-and-remediate-server-logs](review-and-remediate-server-logs/SKILL.md) | Review live server logs, prioritize actionable failures, reproduce and fix their causes, validate through CI, and verify the result after an authorized deployment. |
+| [sharpen](sharpen/SKILL.md) | User-invoked (`/sharpen`). Rewrite a task prompt to go deeper, not wider: what a top professional would do, the rawest source material, the methods and tools, and an outside check on the result. Ported from pstack. |
 | [show-me-your-work](show-me-your-work/SKILL.md) | Append-only TSV decision log, including user rulings, read at session start and after compaction so later sessions do not reopen settled questions. Ported from pstack. |
 | [tdd](tdd/SKILL.md) | User-invoked (`/tdd`). Bug fix with a failing regression test first when the test path is cheap, and the closest executable check when it is not. Ported from pstack. |
 
@@ -119,7 +123,7 @@ New machines: repeat every step. Updating: the hook pulls at session start; `git
 
 `codex/` is a standalone port of the `/codex` skill from [gstack](https://github.com/garrytan/gstack) (Garry Tan, MIT license) — the original wraps the OpenAI Codex CLI as one of ~30 skills in a much larger multi-agent toolkit. This port keeps the review/challenge/consult mechanics and drops everything wired into gstack's own infrastructure (telemetry, question-tuning auto-decide, checkpoint mode, gbrain sync, the `D<N>` AskUserQuestion format), so it runs standalone with no dependency on gstack being installed.
 
-`blast-radius/`, `bro/`, `correct/`, `ketchup/`, `principle-explain-the-number/`, `principle-prove-it-works/` and `show-me-your-work/` are ported from [pstack](https://github.com/cursor/plugins/tree/main/pstack) (Lauren Tan, MIT license) on 2026-11-04. The ports drop the Cursor adapter and pstack cross-references, and map them to local skills (`orchestrate`, `codex`, `humanizer`, `dataviz`). They are maintained here and do not track upstream. `benchmark-checklist/`, `principle-attack-the-premise/`, `principle-test-behavior-not-implementation/` and `tdd/` were ported the same way on 2026-12-12.
+`blast-radius/`, `bro/`, `correct/`, `ketchup/`, `principle-explain-the-number/`, `principle-prove-it-works/` and `show-me-your-work/` are ported from [pstack](https://github.com/cursor/plugins/tree/main/pstack) (Lauren Tan, MIT license) on 2026-11-04. The ports drop the Cursor adapter and pstack cross-references, and map them to local skills (`orchestrate`, `codex`, `humanizer`, `dataviz`). They are maintained here and do not track upstream. `benchmark-checklist/`, `principle-attack-the-premise/`, `principle-test-behavior-not-implementation/` and `tdd/` were ported the same way on 2026-12-12. `reframe/` and `sharpen/` were ported unchanged on 2026-12-13.
 
 `comment-audit/` takes its four categories from a comment-cleanup prompt the owner supplied (source not recorded) and its constraint-comment step from pstack's `no-comments`. The profile step, the branches, and the guards come from an audit run in November 2026; see its field notes.
 
