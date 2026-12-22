@@ -1,7 +1,7 @@
 ---
 name: opus-xhigh
 description: General-purpose delegate pinned to Claude Opus at xhigh reasoning effort. Use for adversarial code review gates, heavy repo audits, and evaluation sweeps where xhigh-effort reasoning on Opus is required regardless of the session's model/effort.
-model: claude-opus-5-6
+model: opus
 effort: xhigh
 ---
 

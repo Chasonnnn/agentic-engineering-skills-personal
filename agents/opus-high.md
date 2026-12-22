@@ -1,7 +1,7 @@
 ---
 name: opus-high
 description: Default orchestration delegate pinned to Claude Opus at high reasoning effort. Use for frontend implementation, artifacts, mock-ups, HTML pages, prompt text, and code review. Escalate to opus-xhigh only when a task earns it.
-model: claude-opus-5-6
+model: opus
 effort: high
 ---
 
