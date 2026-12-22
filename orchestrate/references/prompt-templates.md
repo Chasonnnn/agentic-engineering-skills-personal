@@ -32,6 +32,14 @@ Add `~/.agents/skills/blast-radius/SKILL.md` to the gate when the change ships t
 
 Codex uses the shared runner's `--review` response schema. Do not append a contradictory MERGE/PUSH output contract.
 
+## Visual addition
+
+Opus keeps visual work simple unless the brief asks for more. For a page that other people will see (decision page, report, demo), add this line to the brief. Leave it out of drafts and prototypes: it uses about 15 to 40 percent more output tokens and takes longer.
+
+```text
+Make visuals look better.
+```
+
 ## Repair addition
 
 ```text
