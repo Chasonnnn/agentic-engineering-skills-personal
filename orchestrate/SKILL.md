@@ -17,9 +17,9 @@ Choose task boundaries, delegate ownership, and integration evidence. Use `codex
 | Role | Model | Effort | Work |
 |---|---|---|---|
 | Orchestrator | The session model (Fable or Opus, whichever panel runs this skill) | `high`; the user adjusts it | Decide scope, dispatch, validate findings, integrate, commit, report |
-| Codex design lane | `gpt-6.3-astra` | `max` | On the user's explicit request only: work plan review, design critique, second opinions |
+| Codex design lane | `gpt-6.3-astra` | `medium` | On the user's explicit request only: work plan review, design critique, code review, second opinions |
 | Gemini second opinion | `cornell/nto.gemini-4-neon` through `~/.claude/skills/opencode/scripts/opencode_run.py`, run as that skill's `references/execution.md` specifies | `high` | On the user's explicit request for a Gemini second opinion only |
-| Codex build lane | `gpt-6.3-astra` | `high`; `xhigh` for one task that earns it | Backend implementation, bug fixes, sequential tasks in one track |
+| Codex build lane | `gpt-6.3-astra` | `medium`; `xhigh` for one task that earns it | Backend implementation, bug fixes, sequential tasks in one track |
 | Claude subagent | The newest Opus (the `opus` alias) via the `opus-high` agent type | `high` | Frontend, artifacts, mock-ups, HTML pages, prompt text, code review |
 | Chore agent | Sonnet via the `sonnet-medium` agent type | `medium` | CI watch, board updates, log watch; read-only on code |
 
